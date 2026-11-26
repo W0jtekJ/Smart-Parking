@@ -12,7 +12,7 @@
 static VirtualClock_t vclock;
 static uint32_t last_tick_ms = 0;
 
-
+/**Helper function recalculating hours, minutes of the day and active tariff flag from total_minutes*/
 static void VClock_RecalculateFields(void)
 {
     uint32_t minute_of_day = vclock.total_minutes % VCLOCK_MINS_PER_DAY;

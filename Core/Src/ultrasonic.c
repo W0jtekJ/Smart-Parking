@@ -20,7 +20,7 @@ void Ultrasonic_Init(Ultrasonic_t *dev, TIM_HandleTypeDef *htim,
     dev->last_measurement_time = 0;
     dev->distance_cm = 0;
 
-    // Upewniamy się, że TRIG jest w stanie niskim przy starcie
+
     HAL_GPIO_WritePin(dev->trig_port, dev->trig_pin, GPIO_PIN_RESET);
 }
 
@@ -28,27 +28,27 @@ void Ultrasonic_Update(Ultrasonic_t *dev)
 {
     uint32_t now = HAL_GetTick();
 
-    // Wykonujemy pomiar nie częściej niż co 60 ms, aby uniknąć nakładania się ech
+    /*60ms interval between measurements to avoid echo interference*/
     if (now - dev->last_measurement_time < 60) {
         return;
     }
     dev->last_measurement_time = now;
 
-    // 1. Wysłanie impulsu TRIG (~10-12 us)
+    /* Generate trigger pulse on TRIG pin*/
     HAL_GPIO_WritePin(dev->trig_port, dev->trig_pin, GPIO_PIN_SET);
     for (volatile int i = 0; i < 300; i++);
     HAL_GPIO_WritePin(dev->trig_port, dev->trig_pin, GPIO_PIN_RESET);
 
-    // 2. Oczekiwanie na pojawienie się sygnału
+
     uint32_t timeout = 10000;
     while (HAL_GPIO_ReadPin(dev->echo_port, dev->echo_pin) == GPIO_PIN_RESET && --timeout);
     if (timeout == 0) return;
 
-    // Start pomiaru czasu
+
     __HAL_TIM_SET_COUNTER(dev->htim, 0);
     HAL_TIM_Base_Start(dev->htim);
 
-    // 3. Oczekiwanie na koniec sygnału
+
     timeout = 65000;
     while (HAL_GPIO_ReadPin(dev->echo_port, dev->echo_pin) == GPIO_PIN_SET && --timeout);
 
@@ -57,7 +57,7 @@ void Ultrasonic_Update(Ultrasonic_t *dev)
 
     if (timeout == 0) return;
 
-    // 4. Przeliczenie na centymetry i filtracja błędów
+    /**convert pulse duration to cm*/
     uint32_t raw_dist = echo_time / 58;
     if (raw_dist >= 2 && raw_dist <= 200) {
         dev->distance_cm = raw_dist;

@@ -18,7 +18,7 @@ static uint32_t last_update_time = 0;
 
 void Display_Init(void)
 {
-    // Hardware reset peryferium I2C1 (zabezpieczenie przed Bus Hang)
+    // Hardware reset peryferium I2C1
     __HAL_RCC_I2C1_FORCE_RESET();
     HAL_Delay(10);
     __HAL_RCC_I2C1_RELEASE_RESET();
@@ -49,7 +49,7 @@ void Display_Update(uint32_t distance_cm,
 
     char buf[32];
 
-    // Linia 1 (y=0): Wirtualny zegar + aktywna taryfa
+
     SSD1306_GotoXY(0, 0);
     sprintf(buf, "%02u:%02u  TARYFA:%s ",
             clock_time.hours,
@@ -57,7 +57,7 @@ void Display_Update(uint32_t distance_cm,
             clock_time.is_day_tariff ? "DZIEN" : "NOC  ");
     SSD1306_Puts(buf, &Font_7x10, 1);
 
-    // Linia 2 (y=17): Stan szlabanu
+
     SSD1306_GotoXY(0, 17);
     if (is_closed) {
         SSD1306_Puts("SZLABAN: ZAMKNIETY", &Font_7x10, 1);
